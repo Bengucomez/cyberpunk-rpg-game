@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk RPG - Balanced Conquest</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #040712; 
+            color: #00ffcc;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .cyber-card {
+            background: rgba(7, 13, 26, 0.95);
+            border: 2px solid #00ffcc;
+            border-radius: 0;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.15);
+        }
+        .cyber-btn {
+            background: transparent;
+            color: #ff007f;
+            border: 2px solid #ff007f;
+            font-weight: bold;
+            border-radius: 0;
+            transition: all 0.3s;
+        }
+        .cyber-btn:hover:not(:disabled) {
+            background: #ff007f;
+            color: #fff;
+            box-shadow: 0 0 15px #ff007f;
+        }
+        .stat-box {
+            background-color: #0c1424;
+            border: 1px solid #34495e;
+            padding: 8px 12px;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+        #terminal {
+            background-color: #000;
+            border: 1px solid #ff007f;
+            height: 140px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+            color: #39ff14;
+            padding: 10px;
+        }
+        .table-conquest {
+            color: #00ffcc !important;
+            border-color: #00ffcc;
+        }
+        .table-conquest th { color: #ff007f; }
+        .text-neon-blink {
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #ff007f; }
+            50% { opacity: 0.5; text-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+    <!-- ÜST BARLAR -->
+    <div class="row g-2 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-dark border-info text-white p-2 rounded-0 text-center">
+                <span class="text-muted small">🏆 TOPLAM XP</span>
+                <h3 id="totalXP" class="fw-bold text-warning mb-0">0</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark border-info text-white p-2 rounded-0 text-center" style="border: 2px solid #ff007f !important;">
+                <span class="text-muted small">⚡ AJAN SEVİYESİ</span>
+                <h3 id="playerLevel" class="fw-bold mb-0" style="color: #ff007f;">1</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark border-info text-white p-2 rounded-0 text-center">
+                <span class="text-muted small">🔒 RAKİP COĞRAFYA SIKILIĞI</span>
+                <h3 id="systemSecurityLvl" class="fw-bold text-danger mb-0">Çırak Seviyesi</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark border-info text-white p-2 rounded-0 text-center">
+                <span class="text-muted small">🚩 FETHEDİLEN BÖLGE</span>
+                <h3 id="conquestCount" class="fw-bold text-success mb-0">0</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- SOL PANEL: STATLAR -->
+        <div class="col-lg-5">
+            <div class="card cyber-card p-4 h-100 justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+                        <h3 class="text-uppercase text-white mb-0">🌐 Ajan Yetenekleri</h3>
+                        <span class="badge bg-warning text-dark p-2 fw-bold rounded-0">BOŞ PUAN: <span id="availPoints">0</span></span>
+                    </div>
+
+                    <div class="row g-2">
+                        <!-- ZEKA -->
+                        <div class="col-12">
+                            <div class="stat-box d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold text-white d-block">🧠 ZEKA (INT)</span>
+                                    <small class="text-muted">Sızma ve Hack Başarı Şansı</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span id="intelVal" class="stat-value text-success me-3">10</span>
+                                    <button class="btn btn-sm btn-outline-success rounded-0 fw-bold" onclick="manuallyUpgradeStat('intel')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- GÜÇ -->
+                        <div class="col-12">
+                            <div class="stat-box d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold text-white d-block">💪 GÜÇ (STR)</span>
+                                    <small class="text-muted">Operasyon Başarı XP Çarpanı</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span id="strVal" class="stat-value text-info me-3">10</span>
+                                    <button class="btn btn-sm btn-outline-info rounded-0 fw-bold" onclick="manuallyUpgradeStat('str')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- REFLEKS -->
+                        <div class="col-12">
+                            <div class="stat-box d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-bold text-white d-block">⚡ REFLEKS (REF)</span>
+                                    <small class="text-muted">Geri İzlenmeyi / Ceza Almayı Önleme</small>
+                                </div>
+                                <div class="d-flex align-items-center">
+                                    <span id="refVal" class="stat-value text-warning me-3">10</span>
+                                    <button class="btn btn-sm btn-outline-warning rounded-0 fw-bold" onclick="manuallyUpgradeStat('ref')">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3 p-2 bg-dark border border-secondary text-center small text-white-50">
+                    Oyun ilk başta çok kolay başlar, siz bölgeleri ele geçirdikçe düşman defansları kademeli olarak tırmanır.
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ PANEL: HEDEF VE TERMİNAL -->
+        <div class="col-lg-7">
+            <div class="card cyber-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-3">
+                        <h3 class="text-uppercase text-white mb-0">🎯 Canlı Ağ Hedefi</h3>
+                        <button class="btn btn-sm btn-outline-info rounded-0" onclick="scanNewTarget()">HEDEF DEĞİŞTİR 📡</button>
+                    </div>
+
+                    <div class="p-3 bg-dark border border-success id='targetBox'" id="targetBorder" style="border: 1px solid #00ffcc;">
+                        <h5 id="targetName" class="text-success fw-bold mb-1">🔥 Küçük Mahalle Esnaf Ağı</h5>
+                        <div class="row small mt-2">
+                            <div class="col-6">💻 Sektör Sınıfı: <span id="targetType" class="text-white">Yerel Ağ</span></div>
+                            <div class="col-6">🛡️ Siber Defans: <span id="targetDefense" class="text-success">4 Puan</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="d-flex justify-content-between small text-white mb-1">
+                        <span>Sızıntı İlerlemesi:</span>
+                        <span id="riskFactor" class="text-success fw-bold">Risk: YOK (Kazanma Şansı Çok Yüksek)</span>
+                    </div>
+                    
+                    <div class="progress mb-3 bg-dark rounded-0" style="height: 12px; border: 1px solid #ff007f;">
+                        <div id="hackProgress" class="progress-bar bg-danger progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                    </div>
+
+                    <div id="terminal" class="mb-3 font-monospace">
+                        [Sistem çevrimiçi. İlk hedefler kolayca sızılabilmesi için zayıflatıldı...]
+                    </div>
+
+                    <button id="hackBtn" class="btn cyber-btn w-100 py-3 text-uppercase" onclick="executeConquestHack()">BÖLGEYİ FETHET 👾</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALT PANEL: LİSTE -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card cyber-card p-4">
+                <h3 class="text-uppercase mb-3 text-white border-bottom border-secondary pb-2">🚩 Feth Edilen Siber Bölgeler (Ağ Hakimiyeti)</h3>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover table-conquest align-middle">
+                        <thead>
+                            <tr>
+                                <th>Ele Geçirilen Sektör / Sunucu</th>
+                                <th>Sistem Altyapısı</th>
+                                <th>Kırılan Defans</th>
+                                <th>Kazanılan Ganimet</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="conquestTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">[Henüz feth edilmiş bir siber bölge yok. İlk kolay hedefinize saldırın!]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let xp = 0;
+    let successfulHacks = 0;
+    let globalLevel = 1;
+    let availablePoints = 0;
+    let stats = { str: 10, intel: 10, ref: 10 };
+
+    let currentTarget = { name: "", type: "", defense: 4, baseXP: 150 };
+    let conqueredSectors = [];
+
+    // Başlangıç için ekstra kolay isim havuzu (Giderek devleşecek)
+    const easyPrefix = ["Küçük Mahalle", "Kafeterya", "Eczane", "Eski Okul", "Kargo Şubesi"];
+    const easySuffix = ["Modemi", "Muhasebe Yazılımı", "Kamera Sistemi", "Lokal Sunucusu"];
+
+    const advancedPrefix = ["Orbital", "Arasaka", "Militech", "Weyland", "Quantum"];
+    const advancedSuffix = ["Ana Çekirdeği", "Kripto Bankası", "Uluslararası Ağı", "Veri Matrisi"];
+
+    function scanNewTarget() {
+        let name, type, defense, baseXP;
+
+        // EĞER BAŞARILI HACK SAYISI 0-3 ARASIYSA OYUN ÇOK KOLAY (Öğretme Aşaması)
+        if (successfulHacks < 3) {
+            const pref = easyPrefix[Math.floor(Math.random() * easyPrefix.length)];
+            const suff = easySuffix[Math.floor(Math.random() * easySuffix.length)];
+            name = `${pref} ${suff}`;
+            type = "Erişimi Kolay Yerel Sistem";
+            // Defans 4-6 arası (Sen 10 statla başladığın için kesin kazanacaksın)
+            defense = Math.floor(Math.random() * 3) + 4; 
+            baseXP = 150;
+            
+            document.getElementById('systemSecurityLvl').textContent = "Çırak Seviyesi";
+            document.getElementById('targetBorder').style.borderColor = "#00ffcc";
+        } else {
+            // ARTIK OYUNCU GELİŞTİ, RAKİPLER DEVLEŞİYOR
+            const pref = advancedPrefix[Math.floor(Math.random() * advancedPrefix.length)];
+            const suff = advancedSuffix[Math.floor(Math.random() * advancedSuffix.length)];
+            name = `${pref} ${suff}`;
+            type = "Yüksek Korumalı Global Sektör";
+            
+            // Defans oyuncunun seviyesine ve hack sayısına göre dinamik büyür
+            defense = 8 + (globalLevel * 3) + Math.floor(Math.random() * 5);
+            baseXP = 250 + (globalLevel * 50);
+
+            document.getElementById('systemSecurityLvl').textContent = `Uzman Seviye ${globalLevel}`;
+            document.getElementById('targetBorder').style.borderColor = "#ff007f";
+        }
+
+        currentTarget.name = name;
+        currentTarget.type = type;
+        currentTarget.defense = defense;
+        currentTarget.baseXP = baseXP;
+
+        // UI Güncelleme
+        document.getElementById('targetName').textContent = `🔥 ${currentTarget.name}`;
+        document.getElementById('targetType').textContent = currentTarget.type;
+        document.getElementById('targetDefense').textContent = `${currentTarget.defense} Puan`;
+        
+        // Renk kodlu risk analizi
+        const riskText = document.getElementById('riskFactor');
+        const estSuccess = stats.intel - currentTarget.defense;
+        
+        if (estSuccess >= 4) {
+            riskText.textContent = "Risk: YOK (Kazanma Şansınız %100'e Yakın) 👍";
+            riskText.className = "text-success fw-bold";
+            document.getElementById('targetName').className = "text-success fw-bold mb-1";
+        } else if (estSuccess >= -2) {
+            riskText.textContent = "Risk: Orta (Zarlar Belirleyecek) ⚖️";
+            riskText.className = "text-warning fw-bold";
+            document.getElementById('targetName').className = "text-warning fw-bold mb-1";
+        } else {
+            riskText.textContent = "Risk: YÜKSEK (Zekanızı Geliştirin!) 🚨";
+            riskText.className = "text-danger fw-bold";
+            document.getElementById('targetName').className = "text-danger fw-bold mb-1";
+        }
+    }
+
+    function manuallyUpgradeStat(statName) {
+        if (availablePoints > 0) {
+            stats[statName]++;
+            availablePoints--;
+            document.getElementById('availPoints').textContent = availablePoints;
+            document.getElementById(`${statName}Val`).textContent = stats[statName];
+            scanNewTarget(); 
+        } else {
+            alert("Harcayacak boş puanınız yok! Puan toplamak için hack yapıp seviye atlayın.");
+        }
+    }
+
+    function executeConquestHack() {
+        const terminal = document.getElementById('terminal');
+        const pBar = document.getElementById('hackProgress');
+        const btn = document.getElementById('hackBtn');
+        let width = 0;
+        
+        btn.disabled = true;
+        terminal.innerHTML = `> [ENJEKSİYON] ${currentTarget.name} exploit paketi gönderiliyor...`;
+        pBar.style.width = '0%';
+        
+        const interval = setInterval(() => {
+            if (width >= 100) {
+                clearInterval(interval);
+                btn.disabled = false;
+
+                // Oyuncu Gücü: Senin Zekan + 1-10 arası şans zarı
+                const playerRoll = stats.intel + (Math.random() * 10);
+                const systemRoll = currentTarget.defense; // Sabit defans barajı
+
+                if (playerRoll >= systemRoll) {
+                    successfulHacks++;
+                    
+                    const strBonus = 1 + (stats.str * 0.02);
+                    const finalXp = Math.floor(currentTarget.baseXP * strBonus);
+                    xp += finalXp;
+
+                    // Rastgele minik bir stat ödülü (Sürpriz kutu gibi)
+                    const keys = ["intel", "str", "ref"];
+                    const randomStat = keys[Math.floor(Math.random() * keys.length)];
+                    stats[randomStat] += 1; // Başarılı her sızma +1 rastgele stat verir
+
+                    // Fethedilen yere ekle
+                    conqueredSectors.unshift({
+                        name: currentTarget.name,
+                        type: currentTarget.type,
+                        def: currentTarget.defense,
+                        reward: `+${finalXp} XP ve +1 ${randomStat.toUpperCase()}`
+                    });
+
+                    // 500 XP'de bir seviye atlama ve +3 Manuel Puan
+                    const calculatedLevel = Math.floor(xp / 500) + 1;
+                    if (calculatedLevel > globalLevel) {
+                        globalLevel = calculatedLevel;
+                        availablePoints += 3; 
+                        document.getElementById('availPoints').textContent = availablePoints;
+                        terminal.innerHTML += `<br><span class='text-neon-blink' style='color: #ff007f; font-weight:bold;'>⚡ [LEVEL UP] SEVİYE ATLADINIZ! Geliştirme ekranına +3 PUAN eklendi! ⚡</span>`;
+                    }
+
+                    // Arayüzleri yenile
+                    document.getElementById('totalXP').textContent = xp;
+                    document.getElementById('playerLevel').textContent = globalLevel;
+                    document.getElementById('conquestCount').textContent = successfulHacks;
+                    
+                    document.getElementById('intelVal').textContent = stats.intel;
+                    document.getElementById('strVal').textContent = stats.str;
+                    document.getElementById('refVal').textContent = stats.ref;
+
+                    renderConquestTable();
+                    terminal.innerHTML += `<br><span style='color: #39ff14'>> [SİSTEM ELE GEÇİRİLDİ] Başarıyla feth edildi! Tabloya eklendi. ✔️</span>`;
+                } else {
+                    terminal.innerHTML += `<br><span style='color: #ff007f'>> [HATA] Sızma engellendi!</span>`;
+                    const escapeCheck = stats.ref + (Math.random() * 10);
+                    if (escapeCheck > currentTarget.defense) {
+                        terminal.innerHTML += `<br><span class='text-warning'>> [GÜVENLİ] İz bırakmadan sistemden çıkıldı.</span>`;
+                    } else {
+                        stats.intel = Math.max(10, stats.intel - 1);
+                        document.getElementById('intelVal').textContent = stats.intel;
+                        terminal.innerHTML += `<br><span class='text-danger'>> [CEZA] Yakalandınız! -1 Zeka siber hasar alındı.</span>`;
+                    }
+                }
+                
+                setTimeout(scanNewTarget, 1500);
+
+            } else {
+                width += 20;
+                pBar.style.width = width + '%';
+            }
+        }, 100);
+    }
+
+    function renderConquestTable() {
+        const tbody = document.getElementById('conquestTableBody');
+        tbody.innerHTML = '';
+        conqueredSectors.forEach(sector => {
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold text-white">🚩 ${sector.name}</td>
+                    <td><span class="badge bg-dark border border-info text-info rounded-0">${sector.type}</span></td>
+                    <td class="text-danger fw-bold">${sector.def} Puan</td>
+                    <td class="text-warning small">${sector.reward}</td>
+                    <td><span class="badge bg-success text-dark fw-bold rounded-0">FETHEDİLDİ</span></td>
+                </tr>
+            `;
+        });
+    }
+
+    scanNewTarget();
+</script>
+</body>
+</html>
